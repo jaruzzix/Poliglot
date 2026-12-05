@@ -1,0 +1,23 @@
+{
+    "name": "poliglot",
+    "version": "1.0.0",
+    "description": "",
+    "main": "app.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "start": "node app.js"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jaruzzix/Poliglot.git"
+    },
+    "keywords": [],
+    "type": "commonjs",
+    "bugs": {
+        "url": "https://github.com/jaruzzix/Poliglot/issues"
+    },
+    "homepage": "https://github.com/jaruzzix/Poliglot#readme",
+    "dependencies": {
+        "express": "^5.3.0"
+    }
+}

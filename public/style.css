@@ -1,0 +1,138 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #f5f5f5;
+}
+
+/* * Alice-Ra */
+@font-face {
+    font-family: "Alice-Ra";
+    src: url("fonts/alice-ra/Alice-RA.woff2");
+    font-weight: 400;
+}
+
+/* * Baloo Cyrillic */
+@font-face {
+    font-family: "Baloo Cyrillic";
+    src: url("fonts/baloo-cyrillic/Baloo-Cyrillic-Regular.woff2");
+    font-weight: 400;
+}
+
+/* * Cormorant Unicase */
+@font-face {
+    font-family: "Cormorant Unicase";
+    src: url("fonts/cormorant-unicase/CormorantUnicase-Regular.woff2");
+    font-weight: 400;
+}
+
+/* * Corvetta */
+@font-face {
+    font-family: "Corvetta";
+    src: url("fonts/corvetta-regular/Corvetta.woff2");
+    font-weight: 400;
+}
+
+/* * David Libre */
+@font-face {
+    font-family: "David Libre";
+    src: url("fonts/david-libre/DavidLibre-Regular.woff2");
+    font-weight: 400;
+}
+
+@font-face {
+    font-family: "David Libre";
+    src: url("fonts/david-libre/DavidLibre-Medium.woff2");
+    font-weight: 500;
+}
+
+/* * Forum */
+@font-face {
+    font-family: "Forum";
+    src: url("fonts/Forum/Forum-Regular.woff2");
+    font-weight: 400;
+}
+
+/* * Inter */
+@font-face {
+    font-family: "Inter";
+    src: url("fonts/Inter/Inter-Regular.woff2");
+    font-weight: 400;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("fonts/Inter/Inter-Black.woff2");
+    font-weight: 800;
+}
+
+/* * Manasco */
+@font-face {
+    font-family: "Manasco";
+    src: url("fonts/Manasco/Manasco.woff2");
+    font-weight: 400;
+}
+
+/* * Onest */
+@font-face {
+    font-family: "Onest";
+    src: url("fonts/Onest/Onest-Regular.woff2");
+    font-weight: 400;
+}
+
+@font-face {
+    font-family: "Onest";
+    src: url("fonts/Onest/Onest-Medium.woff2");
+    font-weight: 500;
+}
+
+@font-face {
+    font-family: "Onest";
+    src: url("fonts/Onest/Onest-SemiBold.woff2");
+    font-weight: 600;
+}
+
+@font-face {
+    font-family: "Onest";
+    src: url("fonts/Onest/Onest-Bold.woff2");
+    font-weight: 700;
+}
+
+@font-face {
+    font-family: "Onest";
+    src: url("fonts/Onest/Onest-ExtraBold.woff2");
+    font-weight: 800;
+}
+
+@font-face {
+    font-family: "Onest";
+    src: url("fonts/Onest/Onest-Black.woff2");
+    font-weight: 900;
+}
+
+/* * Pragmatica */
+@font-face {
+    font-family: "Pragmatica";
+    src: url("fonts/pragmatica-extended-black/PragmaticaExtendedBlack.woff2");
+    font-weight: 900;
+}
+
+/* * Ubuntu */
+@font-face {
+    font-family: "Ubuntu";
+    src: url("fonts/Ubuntu/Ubuntu-Regular.woff2");
+    font-weight: 400;
+}
+
+/* * Widok */
+@font-face {
+    font-family: "Widock";
+    src: url(fonts/widock/Widock-Bold.woff2);
+    font-weight: 700;
+}
