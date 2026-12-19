@@ -12,13 +12,18 @@
         "url": "git+https://github.com/jaruzzix/Poliglot.git"
     },
     "keywords": [],
-    "type": "commonjs",
+    "type": "module",
     "bugs": {
         "url": "https://github.com/jaruzzix/Poliglot/issues"
     },
     "homepage": "https://github.com/jaruzzix/Poliglot#readme",
     "dependencies": {
+        "@adminjs/express": "^6.1.1",
+        "@types/mongoose": "^5.11.96",
+        "adminjs": "^7.8.17",
         "express": "^5.3.0",
+        "express-session": "^1.19.0",
+        "mongoose": "^9.13.6",
         "zod": "^4.6.7"
     },
     "devDependencies": {
