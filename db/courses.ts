@@ -1,9 +1,46 @@
-import mongoose, { model, Schema, InferSchemaType, Types } from "mongoose";
+import mongoose, {
+    model,
+    Schema,
+    InferSchemaType,
+    Types,
+    Model,
+} from "mongoose";
 import { EditCourse, ViewCourse } from "../config/types.js";
 import { EditCourseSchema, ViewCourseSchema } from "../config/schemas.js";
-import { z } from "zod";
 
 const uri = "mongodb://localhost:27017/PoliglotDB";
+
+export class DBModel<T> {
+    constructor(private model: Model<T>) {
+        this.model = model;
+    }
+}
+
+export class DataBaseConnection {
+    uri: string;
+    [key: string]: string | DBModel<any> | ((...ars: any[]) => any);
+
+    constructor(uri: string) {
+        this.uri = uri;
+        this.connectDB();
+    }
+
+    // * Подключение к БД
+    private async connectDB(): Promise<void> {
+        try {
+            await mongoose.connect(this.uri);
+            console.log("MongoDB подключена");
+        } catch (err) {
+            throw new Error(`Ошибка подключения: ${err}`);
+        }
+    }
+
+    // * Отключение от БД
+    async destroyConnection(): Promise<void> {
+        await mongoose.disconnect();
+        console.log("Подключение к БД прервано");
+    }
+}
 
 const CategorySchema = new Schema(
     {
@@ -118,10 +155,10 @@ export async function updateData(data: EditCourse): Promise<void> {
     console.log("Документ обновлен успешно");
 }
 
+// * Удаление записей
 export async function deleteData(id: string | string[]): Promise<void> {
     const currentIdArr = Array.isArray(id) ? [...id] : [id];
     let deletedCount = 0;
-    let notFound = 0;
 
     console.log(`Удаление ${currentIdArr.length} записей ...`);
     for (let idx of currentIdArr) {
@@ -133,110 +170,3 @@ export async function deleteData(id: string | string[]): Promise<void> {
 
     console.log(`Успешно удалено ${deletedCount} записей`);
 }
-
-connectDB()
-    .then(() => {
-        return deleteData("6b27e42d46659ff5eaa0a98e");
-
-        // const data: EditCourse = {
-        //     id: "6b271f93f502d9a4ac7e4f8c",
-        //     title: "Курс английского для детей",
-        //     categories: [
-        //         {
-        //             name: "Базовый",
-        //             description: [
-        //                 "Для детей возрастом от 3 до 7 лет",
-        //                 "Игровой формат обучения",
-        //             ],
-        //             categories: [
-        //                 {
-        //                     name: "Групповой",
-        //                     description: ["В группах до 20 детей"],
-        //                     price: 1680,
-        //                     discount: 25,
-        //                     background: "1.webp",
-        //                 },
-        //                 {
-        //                     name: "Индивидуальный",
-        //                     description: [
-        //                         "Преподаватель работает лично с ребенком",
-        //                     ],
-        //                     price: 1920,
-        //                     discount: 25,
-        //                     background: "2.webp",
-        //                 },
-        //             ],
-        //         },
-        //     ],
-        //     version: 2,
-        // };
-        // return updateData(data).catch((err) => console.log(err));
-
-        // fetchCourseById("6b271f93f502d9a4ac7e4f8c").then((data) =>
-        //     console.log(data !== null ? toEdit(data) : null),
-        // );
-
-        // fetchAllCourses().then((data) => {
-        //     const n = data.map((c) => toView(c));
-        //     console.log(n[0]);
-        // });
-
-        const data: EditCourse = {
-            title: "Курс английского для детей",
-            categories: [
-                {
-                    name: "Базовый",
-                    description: [
-                        "Для детей возрастом от 3 до 7 лет",
-                        "Игровой формат обучения",
-                    ],
-                    categories: [
-                        {
-                            name: "Групповой",
-                            description: ["В группах до 20 детей"],
-                            price: 1680,
-                            discount: 25,
-                            background: "1.webp",
-                        },
-                        {
-                            name: "Индивидуальный",
-                            description: [
-                                "Преподаватель работает лично с ребенком",
-                            ],
-                            price: 1920,
-                            discount: 25,
-                            background: "2.webp",
-                        },
-                    ],
-                },
-                {
-                    name: "Продвинутый",
-                    description: [
-                        "Для детей возрастом от 7 до 11 лет",
-                        "Полное погружение в язык",
-                        "Чтение книг, просмотр фильмов",
-                    ],
-                    categories: [
-                        {
-                            name: "Групповой",
-                            description: ["В группах до 20 детей"],
-                            price: 2210,
-                            discount: 25,
-                            background: "3.webp",
-                        },
-                        {
-                            name: "Индивидуальный",
-                            description: [
-                                "Преподаватель работает лично с ребенком",
-                            ],
-                            price: 2460,
-                            discount: 25,
-                            background: "4.webp",
-                        },
-                    ],
-                },
-            ],
-        };
-        return addCourse(data);
-    })
-    .then(() => destroyConnection());
