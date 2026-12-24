@@ -5,17 +5,21 @@ import mongoose, {
     Types,
     Model,
 } from "mongoose";
-import { EditCourse, ViewCourse } from "../config/types.js";
-import { EditCourseSchema, ViewCourseSchema } from "../config/schemas.js";
+import { BaseSchemaType, EditBaseSchemaType } from "../config/types.js";
+import dotenv from "dotenv";
 
-const uri = "mongodb://localhost:27017/PoliglotDB";
+dotenv.config();
 
-type ModelDoc<TSchema extends Schema> = InferSchemaType<TSchema> & {
+const uri = process.env.MONGODB_URI!;
+
+// * Тип схемы
+export type ModelDoc<TSchema extends Schema> = InferSchemaType<TSchema> & {
     _id: Types.ObjectId;
     __v: number;
 };
+
 export class DBModel {
-    private dbModel: Model<any>;
+    protected dbModel: Model<any>;
     readonly schema: Schema;
 
     constructor(modelName: string, schema: Schema) {
@@ -24,7 +28,7 @@ export class DBModel {
     }
 
     // * Добавить новую запись(и)
-    async add(data: unknown | unknown[]): Promise<void> {
+    async add(data: BaseSchemaType | BaseSchemaType[]): Promise<void> {
         const correctData = Array.isArray(data) ? [...data] : [data];
 
         console.log("Создание записи ...");
@@ -47,14 +51,16 @@ export class DBModel {
     }
 
     // * Поиск по id
-    async fetchById(idx: string): Promise<ModelDoc<typeof this.schema> | null> {
+    async fetch(
+        findBy: BaseSchemaType,
+    ): Promise<ModelDoc<typeof this.schema> | null> {
         console.log("Поиск записи ...");
-        const doc = await this.dbModel.findById(idx);
+        const doc = await this.dbModel.findOne(findBy);
         return doc;
     }
 
     // * Обновление данных
-    async update(data: EditCourse): Promise<void> {
+    async update(data: EditBaseSchemaType): Promise<void> {
         const { id, version, ...fieldsToUpdate } = data;
 
         console.log("Обновление документа ...");
@@ -82,22 +88,19 @@ export class DBModel {
                 deletedCount++;
             }
         }
-
         console.log(`Успешно удалено ${deletedCount} записей`);
     }
 }
 
 export class DataBaseConnection {
     private uri: string;
-    [key: string]: string | DBModel | ((...ars: any[]) => any);
 
     constructor(uri: string) {
         this.uri = uri;
-        this.connectDB();
     }
 
     // * Подключение к БД
-    private async connectDB(): Promise<void> {
+    async connect(): Promise<void> {
         try {
             await mongoose.connect(this.uri);
             console.log("MongoDB подключена");
@@ -107,7 +110,7 @@ export class DataBaseConnection {
     }
 
     // * Отключение от БД
-    async destroyConnection(): Promise<void> {
+    async disconnect(): Promise<void> {
         await mongoose.disconnect();
         console.log("Подключение к БД прервано");
     }
@@ -129,7 +132,7 @@ CategorySchema.add({
 });
 
 // * Схема для коллекции курсов в бд
-const CourseSchema = new Schema(
+export const CourseSchema = new Schema(
     {
         title: { type: String, required: true },
         categories: [CategorySchema],
@@ -138,37 +141,27 @@ const CourseSchema = new Schema(
 );
 
 // * Схема для коллекции админов в бд
-const AdminSchema = new Schema({
+export const AdminSchema = new Schema({
     login: { type: String, required: true },
     password: { type: String, required: true },
 });
 
-// * Для просмотра
-function toView<TSchema extends Schema>(doc: ModelDoc<TSchema>): ViewCourse {
-    return ViewCourseSchema.parse({
-        title: doc.title,
-        categories: doc.categories,
-    });
+// ? Для просмотра
+export function toView<TSchema extends Schema>(
+    doc: ModelDoc<TSchema>,
+): BaseSchemaType {
+    const { _id, __v, ...rest } = JSON.parse(JSON.stringify(doc));
+    return rest as BaseSchemaType;
 }
 
-// * Для редактирования
-function toEdit<TSchema extends Schema>(doc: ModelDoc<TSchema>): EditCourse {
-    return EditCourseSchema.parse({
-        id: doc._id.toString(),
-        title: doc.title,
-        categories: doc.categories,
-        version: doc.__v,
-    });
+// ? Для редактирования
+export function toEdit<TSchema extends Schema>(
+    doc: ModelDoc<TSchema>,
+): EditBaseSchemaType {
+    return JSON.parse(JSON.stringify(doc)) as EditBaseSchemaType;
 }
 
-// const courses = new DBModel("courses", CourseSchema);
-// const admins = new DBModel("admins", AdminSchema);
-
-// const db_connection = new DataBaseConnection(uri);
-// db_connection.courses = courses;
-// db_connection.admins = admins;
-
-// db_connection.admins
-//     .update("6b2822a96bdf90147ed8a438")
-//     .then((data) => console.log(data))
-//     .then(() => db_connection.destroyConnection());
+export const db = Object.assign(new DataBaseConnection(uri), {
+    courses: new DBModel("courses", CourseSchema),
+    admins: new DBModel("admins", AdminSchema),
+});

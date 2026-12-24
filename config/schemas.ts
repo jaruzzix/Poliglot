@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+export const BaseSchema = z.object().catchall(z.unknown());
+export const EditBaseSchema = BaseSchema.extend({
+    id: z.string(),
+    version: z.number().int().nonnegative(),
+});
+
 // * Базовая схема категории
 export const BaseCategorySchema = z.object({
     name: z.string(),
@@ -20,6 +26,18 @@ const BaseCourseSchema = z.object({
 
 export const ViewCourseSchema = BaseCourseSchema;
 export const EditCourseSchema = BaseCourseSchema.extend({
+    id: z.string().optional(),
+    version: z.number().int().nonnegative().optional(),
+});
+
+//* Схема объекта админа
+export const BaseAdminSchema = z.object({
+    login: z.string(),
+    password: z.string(),
+});
+
+export const ViewAdminSchema = BaseAdminSchema;
+export const EditAdminSchema = BaseAdminSchema.extend({
     id: z.string().optional(),
     version: z.number().int().nonnegative().optional(),
 });
