@@ -19,7 +19,9 @@ AdminJS.registerAdapter({
 });
 
 await db.connect();
-const admin = new AdminJS({});
+const admin = new AdminJS({
+    rootPath: "/admin",
+});
 
 const sessionStore = MongoStore.create({
     client: mongoose.connection.getClient(), // переиспользуем клиент Mongoose
@@ -30,19 +32,20 @@ const sessionStore = MongoStore.create({
     ttl: 14 * 24 * 60 * 60, // 14 дней
 });
 
+const sessionSecret = process.env.ADMIN_SESSION_SECRET!;
 const adminRouter = AdminJSExpress.buildAuthenticatedRouter(
     admin,
     {
         authenticate,
         cookieName: "adminjs",
-        cookiePassword: process.env.ADMIN_COOKIE_SECRET!,
+        cookiePassword: sessionSecret,
     },
     null,
     {
         store: sessionStore,
-        resave: true,
-        saveUninitialized: true,
-        secret: "sessionsecret",
+        resave: false,
+        saveUninitialized: false,
+        secret: sessionSecret,
         cookie: {
             httpOnly: process.env.NODE_ENV === "production",
             secure: process.env.NODE_ENV === "production",

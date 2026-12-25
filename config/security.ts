@@ -14,9 +14,14 @@ export async function authenticate(login: string, password: string) {
         });
 
         const data = await db.admins.fetch(findBy);
-        return data !== null
-            ? { login: data?.login, password: data?.password }
-            : null;
+        if (data) {
+            console.log("Аутентификация прошла успешно");
+            console.log(`Вход учетной записи ${findBy.login}`);
+            return { login: data?.login, password: data?.password };
+        } else {
+            console.log("Учетная запись не найдена");
+            return null;
+        }
     } catch (err) {
         console.log("Ошибка валидации: ", err);
         return null;
