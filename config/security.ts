@@ -1,11 +1,17 @@
 import { createHash } from "node:crypto";
+import { Schema } from "mongoose";
+
 import { BaseAdminSchema } from "./schemas.js";
 import { db } from "../db/connection.js";
+import { ModelDoc } from "../db/types.js";
+import { BaseSchemaType, EditBaseSchemaType } from "./types.js";
 
+// * Получение хэша
 export function sha256(input: string): string {
     return createHash("sha256").update(input, "utf8").digest("hex");
 }
 
+// * аутентификатор
 export async function authenticate(login: string, password: string) {
     try {
         const findBy = BaseAdminSchema.parse({
@@ -26,4 +32,19 @@ export async function authenticate(login: string, password: string) {
         console.log("Ошибка валидации: ", err);
         return null;
     }
+}
+
+// ? Для просмотра
+export function toView<TSchema extends Schema>(
+    doc: ModelDoc<TSchema>,
+): BaseSchemaType {
+    const { _id, __v, ...rest } = JSON.parse(JSON.stringify(doc));
+    return rest as BaseSchemaType;
+}
+
+// ? Для редактирования
+export function toEdit<TSchema extends Schema>(
+    doc: ModelDoc<TSchema>,
+): EditBaseSchemaType {
+    return JSON.parse(JSON.stringify(doc)) as EditBaseSchemaType;
 }

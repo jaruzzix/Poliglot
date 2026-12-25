@@ -1,22 +1,13 @@
-import mongoose, {
-    model,
-    Schema,
-    InferSchemaType,
-    Types,
-    Model,
-} from "mongoose";
-import { BaseSchemaType, EditBaseSchemaType } from "../config/types.js";
-import dotenv from "dotenv";
+import mongoose, { model, Schema, Model } from "mongoose";
 
+import { CourseSchema, AdminSchema } from "./schemas.js";
+import { BaseSchemaType, EditBaseSchemaType } from "../config/types.js";
+import { ModelDoc } from "./types.js";
+
+import dotenv from "dotenv";
 dotenv.config();
 
 const uri = process.env.MONGODB_URI!;
-
-// * Тип схемы
-export type ModelDoc<TSchema extends Schema> = InferSchemaType<TSchema> & {
-    _id: Types.ObjectId;
-    __v: number;
-};
 
 export class DBModel {
     protected dbModel: Model<any>;
@@ -114,51 +105,6 @@ export class DataBaseConnection {
         await mongoose.disconnect();
         console.log("Подключение к БД прервано");
     }
-}
-
-// схема категорий и подкатегорий курсов
-const CategorySchema = new Schema(
-    {
-        name: { type: String, required: true },
-        description: [String],
-        price: Number,
-        discount: Number,
-        background: String,
-    },
-    { _id: false },
-);
-CategorySchema.add({
-    categories: [CategorySchema],
-});
-
-// * Схема для коллекции курсов в бд
-export const CourseSchema = new Schema(
-    {
-        title: { type: String, required: true },
-        categories: [CategorySchema],
-    },
-    { optimisticConcurrency: true },
-);
-
-// * Схема для коллекции админов в бд
-export const AdminSchema = new Schema({
-    login: { type: String, required: true },
-    password: { type: String, required: true },
-});
-
-// ? Для просмотра
-export function toView<TSchema extends Schema>(
-    doc: ModelDoc<TSchema>,
-): BaseSchemaType {
-    const { _id, __v, ...rest } = JSON.parse(JSON.stringify(doc));
-    return rest as BaseSchemaType;
-}
-
-// ? Для редактирования
-export function toEdit<TSchema extends Schema>(
-    doc: ModelDoc<TSchema>,
-): EditBaseSchemaType {
-    return JSON.parse(JSON.stringify(doc)) as EditBaseSchemaType;
 }
 
 export const db = Object.assign(new DataBaseConnection(uri), {
