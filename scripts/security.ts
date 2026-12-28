@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { Schema } from "mongoose";
 
-import { BaseAdminSchema } from "./schemas.js";
+import { BaseAdminSchema } from "../config/schemas.js";
 import { db } from "../db/connection.js";
 import { ModelDoc } from "../db/types.js";
-import { BaseSchemaType, EditBaseSchemaType } from "./types.js";
+import { BaseSchemaType, EditBaseSchemaType } from "../config/types.js";
 
 // * Получение хэша
 export function sha256(input: string): string {

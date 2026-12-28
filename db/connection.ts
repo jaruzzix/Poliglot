@@ -10,7 +10,7 @@ dotenv.config();
 const uri = process.env.MONGODB_URI!;
 
 export class DBModel {
-    protected dbModel: Model<any>;
+    dbModel: Model<any>;
     readonly schema: Schema;
 
     constructor(modelName: string, schema: Schema) {
@@ -91,10 +91,12 @@ export class DataBaseConnection {
     }
 
     // * Подключение к БД
-    async connect(): Promise<void> {
+    async connect(): Promise<typeof mongoose> {
         try {
-            await mongoose.connect(this.uri);
+            const connection = await mongoose.connect(this.uri);
             console.log("MongoDB подключена");
+
+            return connection;
         } catch (err) {
             throw new Error(`Ошибка подключения: ${err}`);
         }

@@ -1,4 +1,4 @@
-import { authenticate } from "../config/security.js";
+import { authenticate } from "../scripts/security.js";
 import AdminJSExpress from "@adminjs/express";
 import AdminJS from "adminjs";
 import session from "express-session";
@@ -22,8 +22,8 @@ export const createAdminRouter = (
         null,
         {
             store: sessionStore,
-            resave: true,
-            saveUninitialized: true,
+            resave: false,
+            saveUninitialized: false,
             secret: sessionSecret,
             cookie: {
                 httpOnly: process.env.NODE_ENV === "production",

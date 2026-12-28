@@ -1,4 +1,5 @@
-import { Schema } from "mongoose";
+import mongoose, { Schema } from "mongoose";
+import { required } from "zod/mini";
 
 // * схема категорий и подкатегорий курсов
 const CategorySchema = new Schema(
@@ -7,7 +8,7 @@ const CategorySchema = new Schema(
         description: [String],
         price: Number,
         discount: Number,
-        background: String,
+        background: Buffer,
     },
     { _id: false },
 );
@@ -19,7 +20,7 @@ CategorySchema.add({
 export const CourseSchema = new Schema(
     {
         title: { type: String, required: true },
-        categories: [CategorySchema],
+        categories: [mongoose.Schema.Types.Mixed],
     },
     { optimisticConcurrency: true },
 );
